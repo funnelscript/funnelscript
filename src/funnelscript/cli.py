@@ -1190,16 +1190,22 @@ def ingest_replay_command(
     return 0
 
 
+# Executable names tried in order: `fnpm` (primary), `fpm` (deprecated legacy alias).
+FPM_EXECUTABLE_NAMES: tuple[str, ...] = ("fnpm", "fpm")
+
+
 def fpm_command(args: list[str]) -> int:
     """Forward command arguments to the official Funnel Package Manager (fpm)."""
-    # 1. Check if fpm executable exists in PATH
-    fpm_bin = shutil.which("fpm")
-    if fpm_bin:
-        try:
-            res = subprocess.run([fpm_bin, *args], check=False)
-            return res.returncode
-        except (subprocess.SubprocessError, OSError) as err:
-            console.print(f"[bold yellow]Warning:[/bold yellow] Error executing system fpm: {err}")
+    # 1. Check the package manager executable in PATH. `fnpm` is the primary name;
+    #    `fpm` is the deprecated legacy name, tried second.
+    for exe_name in FPM_EXECUTABLE_NAMES:
+        fpm_bin = shutil.which(exe_name)
+        if fpm_bin:
+            try:
+                res = subprocess.run([fpm_bin, *args], check=False)
+                return res.returncode
+            except (subprocess.SubprocessError, OSError) as err:
+                console.print(f"[bold yellow]Warning:[/bold yellow] Error executing system {exe_name}: {err}")
 
     # 2. Check candidate sibling fpm virtualenv executables
     candidate_dirs = [
@@ -1208,13 +1214,14 @@ def fpm_command(args: list[str]) -> int:
         Path.cwd() / "fpm",
     ]
     for cand in candidate_dirs:
-        venv_bin = cand / ".venv" / "bin" / "fpm"
-        if venv_bin.is_file() and os.access(venv_bin, os.X_OK):
-            try:
-                res = subprocess.run([str(venv_bin), *args], check=False)
-                return res.returncode
-            except (subprocess.SubprocessError, OSError) as err:
-                console.print(f"[bold yellow]Warning:[/bold yellow] Error executing fpm at {venv_bin}: {err}")
+        for exe_name in FPM_EXECUTABLE_NAMES:
+            venv_bin = cand / ".venv" / "bin" / exe_name
+            if venv_bin.is_file() and os.access(venv_bin, os.X_OK):
+                try:
+                    res = subprocess.run([str(venv_bin), *args], check=False)
+                    return res.returncode
+                except (subprocess.SubprocessError, OSError) as err:
+                    console.print(f"[bold yellow]Warning:[/bold yellow] Error executing fpm at {venv_bin}: {err}")
 
     # 3. Check Python import of fpm via sys.path
     for cand in candidate_dirs:
@@ -1238,8 +1245,8 @@ def fpm_command(args: list[str]) -> int:
     console.print(
         Panel(
             "[bold red]❌ fpm (Funnel Package Manager) executable not found[/bold red]\n\n"
-            "To use package management, install fpm or run with uv:\n"
-            "  [bold cyan]uv run fpm [args][/bold cyan]\n"
+            "To use package management, install fnpm or run with uv:\n"
+            "  [bold cyan]uv run fnpm [args][/bold cyan]\n"
             "or navigate to the sibling `fpm` directory:\n"
             "  [bold cyan]cd ../fpm && uv sync[/bold cyan]",
             border_style="red",

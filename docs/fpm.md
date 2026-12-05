@@ -1,6 +1,6 @@
 # FunnelScript Package Manager (`fpm`) Specification
 
-> **Implemented & Integrated Specification:** `fpm` is the official package management, dependency resolution, and ecosystem distribution layer for FunnelScript, accessible directly via `funnelscript fpm <command>` or standalone `fpm <command>`.
+> **Implemented & Integrated Specification:** `fpm` is the official package management, dependency resolution, and ecosystem distribution layer for FunnelScript, accessible directly via `funnelscript fpm <command>` or standalone `fnpm <command>` (the legacy `fpm <command>` name is deprecated).
 
 ---
 
@@ -142,7 +142,7 @@ FunnelScript ships with three verified flagship packages in `packages/`:
 
 ## 5. Core CLI Workflow
 
-All commands can be executed via `funnelscript fpm <cmd>` or standalone `fpm <cmd>`:
+All commands can be executed via `funnelscript fpm <cmd>` or standalone `fnpm <cmd>` (legacy `fpm` is deprecated):
 
 ```bash
 # 1. Initialize a new package
