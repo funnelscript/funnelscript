@@ -24,9 +24,6 @@ dependencies = [
     "scipy>=1.18.1",
 ]
 
-[project.optional-dependencies]
-fpm = ["fpm>=0.1.0"]
-
 [project.urls]
 Homepage = "https://github.com/funnelscript/funnelscript"
 Repository = "https://github.com/funnelscript/funnelscript"

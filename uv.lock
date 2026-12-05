@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -30,21 +30,6 @@ wheels = [
 ]
 
 [[package]]
-name = "fpm"
-version = "0.12.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/13/0f/3460707d2ab8e86b7001ac837913b9334d9b55260557d34373e26377b011/fpm-0.12.0.tar.gz", hash = "sha256:9349372a649e8cb880618b6bdde35275a8b76e508165b17b9bccc5fa2fe53256", size = 817120, upload-time = "2025-09-24T20:56:20.577Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f7/ca/b872b551a96b97fb401460f9080f615db793745393d895bdefc4548ecade/fpm-0.12.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:487d326d62e121dfade2ca02ba72c1285811962ba89af49d0438cf1bb0b67c33", size = 2274150, upload-time = "2025-09-24T20:56:09.364Z" },
-    { url = "https://files.pythonhosted.org/packages/3a/db/9c9e77a1c11fc2b50d010bd338ed50401a2741876decaa0b4f630ae91c79/fpm-0.12.0-py3-none-macosx_14_0_arm64.whl", hash = "sha256:57a6ac2eb48da69966e46432334736280a0679591e29b256e51d46786b97b9b9", size = 1598864, upload-time = "2025-09-24T20:56:11.381Z" },
-    { url = "https://files.pythonhosted.org/packages/ab/62/38bd8b1b7d46762e7a64dd457c012a18011f0e6fbfe558d0858d839bd5ee/fpm-0.12.0-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:1185332f0e4de563379c92e57719d2ef4f6271c4a7b27aca9a029e40e11f4b5e", size = 1900150, upload-time = "2025-09-24T20:56:12.794Z" },
-    { url = "https://files.pythonhosted.org/packages/6f/9e/d9cda954f485bc4c16ad4165f8580c60dbb099ba5f17ec491e3ac15d728a/fpm-0.12.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a88785959c4560a4f15766d5148cf90d0003b402a45d32608cf6fce41472cfd2", size = 1850002, upload-time = "2025-09-24T20:56:14.287Z" },
-    { url = "https://files.pythonhosted.org/packages/8a/07/943616d98e35cb825345533eb9269986763db4c92b7ff48367d724ba47e0/fpm-0.12.0-py3-none-musllinux_1_2_i686.whl", hash = "sha256:97375c01e3968072d92e81e9cfaec6640a45e32faf47b986c4bb9a510276a538", size = 2433650, upload-time = "2025-09-24T20:56:15.787Z" },
-    { url = "https://files.pythonhosted.org/packages/5a/6f/01878434a7f39c14dab1c22a2081d18506fb2195abb99bdb268e482cbfa5/fpm-0.12.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:fc29c450231545f25185c360b549d269a0be0cdc063637baa73a52cf0b7daaf9", size = 2385826, upload-time = "2025-09-24T20:56:17.448Z" },
-    { url = "https://files.pythonhosted.org/packages/8f/fc/e00130d5607ec78d7de5fc16b3ac1cba55ce7dce0934ca96b86aeb4d0244/fpm-0.12.0-py3-none-win_amd64.whl", hash = "sha256:6eb682b8721992d3705f8962f4df4b53f5236d15dbfac3ae5077957212a3c650", size = 864646, upload-time = "2025-09-24T20:56:18.795Z" },
-]
-
-[[package]]
 name = "funnelscript"
 version = "1.0.0"
 source = { editable = "." }
@@ -53,11 +38,6 @@ dependencies = [
     { name = "pydantic" },
     { name = "rich" },
     { name = "scipy" },
-]
-
-[package.optional-dependencies]
-fpm = [
-    { name = "fpm" },
 ]
 
 [package.dev-dependencies]
@@ -69,13 +49,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fpm", marker = "extra == 'fpm'", specifier = ">=0.1.0" },
     { name = "numpy", specifier = ">=2.5.4" },
     { name = "pydantic", specifier = ">=2.14.2" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scipy", specifier = ">=1.18.1" },
 ]
-provides-extras = ["fpm"]
 
 [package.metadata.requires-dev]
 dev = [
