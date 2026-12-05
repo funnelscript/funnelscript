@@ -2,27 +2,48 @@
 
 from __future__ import annotations
 
-import importlib.util
+import importlib
+import os
 from pathlib import Path
 import shutil
+import sys
 import pytest
 
 from funnelscript.cli import fpm_command
 
 
 def _is_fpm_available() -> bool:
+    """Mirror fpm_command discovery: a candidate counts only if it can actually run.
+
+    A sibling ``fpm/src`` directory is not enough. It must import, which also
+    requires fpm's own dependencies (click, tomli-w) in this environment.
+    """
     if shutil.which("fpm") is not None:
         return True
     candidate_dirs = [
         Path(__file__).resolve().parents[2] / "fpm",
-        Path(__file__).resolve().parents[3] / "fpm",
         Path.cwd().parent / "fpm",
         Path.cwd() / "fpm",
     ]
     for cand in candidate_dirs:
-        if (cand / ".venv/bin/fpm").is_file() or (cand / "src/fpm").is_dir():
+        venv_bin = cand / ".venv/bin/fpm"
+        if venv_bin.is_file() and os.access(venv_bin, os.X_OK):
             return True
-    return importlib.util.find_spec("fpm") is not None
+    saved_path = list(sys.path)
+    saved_modules = {k: v for k, v in sys.modules.items() if k == "fpm" or k.startswith("fpm.")}
+    try:
+        for cand in candidate_dirs:
+            if (cand / "src").is_dir():
+                sys.path.insert(0, str(cand / "src"))
+        importlib.import_module("fpm.cli")
+        return True
+    except ImportError:
+        return False
+    finally:
+        sys.path[:] = saved_path
+        for k in [k for k in sys.modules if k == "fpm" or k.startswith("fpm.")]:
+            del sys.modules[k]
+        sys.modules.update(saved_modules)
 
 
 def test_cli_fpm_command_help(capsys):
