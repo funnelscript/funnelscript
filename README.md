@@ -16,8 +16,7 @@
 <p align="center">
   <a href="https://github.com/funnelscript/funnelscript/actions/workflows/preview-ci.yml"><img src="https://github.com/funnelscript/funnelscript/actions/workflows/preview-ci.yml/badge.svg" alt="CI"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.12%2B-3776AB.svg" alt="Python 3.12+"></a>
-  <img src="https://img.shields.io/badge/version-0.2.0a1-6D54F5.svg" alt="v0.2.0a1">
-  <img src="https://img.shields.io/badge/tests-800%20passed-22c55e.svg" alt="800 tests">
+  <img src="https://img.shields.io/badge/version-1.0.0-6D54F5.svg" alt="v1.0.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
 </p>
 
@@ -80,11 +79,11 @@ uv run funnelscript run-world first.fnls \
   --seed 1
 ```
 
-Or install directly from the `v0.2.0a1` preview tag — no clone required:
+Or run it straight from PyPI, no clone required:
 
 ```bash
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript init-world first.fnls
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript check first.fnls
+uvx funnelscript init-world first.fnls
+uvx funnelscript check first.fnls
 ```
 
 ---
@@ -422,22 +421,22 @@ uv sync
 uv run funnelscript --version
 ```
 
-### Zero-Checkout Preview (`v0.2.0a1`)
+### Zero-Checkout (PyPI)
 
 ```bash
 # Scaffold
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript init-world first.fnls
+uvx funnelscript init-world first.fnls
 
 # Type-check
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript check first.fnls
+uvx funnelscript check first.fnls
 
 # Run with a typed event (deterministic replay)
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript run-world first.fnls \
+uvx funnelscript run-world first.fnls \
   --event '{"name":"Prospect.Impression","time":0,"payload":{"cpc":2.0,"conversion_probability":0.7,"order_value":100.0}}' \
   --seed 1
 ```
 
-> **Note:** `v0.2.0a1` is an experimental research preview — not yet published to PyPI. No production guarantees; no causal market validity; no live execution engine.
+> **Note:** the published package is on PyPI. The original preview caveats are kept unchanged pending a maintainer decision: no production guarantees; no causal market validity; no live execution engine.
 
 ---
 
@@ -464,7 +463,7 @@ See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for all flags and exit codes.
 
 ```bash
 uv run pytest -v
-# 800 passed, 58 subtests — in ~25s
+# the full suite should pass (58 subtests included)
 ```
 
 The test suite covers:
@@ -519,7 +518,7 @@ FunnelScript is research-first and TDD-driven. Before changing language behavior
 git clone https://github.com/funnelscript/funnelscript.git
 cd funnelscript
 uv sync --locked --dev
-uv run pytest -v     # all 800 tests must pass before submitting
+uv run pytest -v     # the full suite must pass before submitting
 uv build
 ```
 
