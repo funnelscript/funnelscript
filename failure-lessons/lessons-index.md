@@ -37,6 +37,7 @@ This index categorizes all engineering failures, debugging breakthroughs, and re
 | **FL-026** | [Terminal Width Diagnostic Wrapping](terminal-width-wrapping-diagnostic-assertions.md) | CLI & Verification | **Resolved** | Rich console 80-col wrapping breaking path assertions in CI |
 | **FL-027** | [Subsystem Bridge CI Isolation](cross-repo-subsystem-bridge-ci-isolation.md) | Integration & Tooling | **Resolved** | Assuming sibling repo availability in isolated CI runners |
 | **FL-028** | [Zombie Branch Protection Status Checks](decoupled-subsystem-zombie-branch-protection.md) | GitHub & Governance | **Resolved** | Stale required status checks persisting after subsystem decoupling |
+| **FL-029** | [Absolute Throughput Gate Flaky Under Contention](absolute-throughput-gate-flaky-under-contention.md) | Testing & Verification | **Resolved** | Host-specific absolute throughput constant asserted in the default suite |
 
 ---
 
@@ -51,3 +52,4 @@ This index categorizes all engineering failures, debugging breakthroughs, and re
 7. **Virtual Terminal Geometry & Normalized Assertions:** CLI diagnostics containing paths or panel-bordered text must instantiate wide virtual dimensions (`Console(width=1000)`) and test assertions must normalize whitespace to prevent ambient terminal width wrapping failures in headless CI ([FL-026](terminal-width-wrapping-diagnostic-assertions.md)).
 8. **Sibling Subsystem Bridge Isolation:** Integration tests bridging external subsystem executables (`fpm`) must verify both capability-present and capability-absent branches, guaranteeing clean diagnostic exit in isolated CI runners where sibling checkouts do not exist ([FL-027](cross-repo-subsystem-bridge-ci-isolation.md)).
 9. **Decoupled Status Check Reconciliation:** When retiring workflow jobs or decomposing monorepos into separate repositories, engineers must immediately reconcile remote GitHub branch protection required status checks via API to prevent zombie check deadlocks ([FL-028](decoupled-subsystem-zombie-branch-protection.md)).
+10. **Relative Performance Gates:** Benchmark gates must compare two implementations measured in the same process on the same host, with repeats and the minimum as the estimator, never an absolute throughput or wall-clock constant ([FL-029](absolute-throughput-gate-flaky-under-contention.md)).

@@ -126,7 +126,12 @@ def benchmark_lowered_meta_ontology(num_events: int = NUM_EVENTS) -> tuple[float
     return t_elapsed, peak_memory
 
 
-def run_benchmark(num_events: int = NUM_EVENTS) -> dict[str, object]:
+def run_benchmark(num_events: int = NUM_EVENTS, repeats: int = 1) -> dict[str, object]:
+    """Run the Gate G6 benchmark; with repeats > 1 report the minimum wall time of each variant.
+
+    The minimum over repeats is the standard low-noise estimator for CPU-bound timing: scheduler
+    jitter and contention only ever add time. Memory is taken from the same fastest repeat.
+    """
     print(f"=== FunnelScript Meta-Ontology Benchmark: {num_events:,} Events ===")
 
     # Warmup
@@ -134,12 +139,14 @@ def run_benchmark(num_events: int = NUM_EVENTS) -> dict[str, object]:
     benchmark_lowered_meta_ontology(1000)
 
     # 1. Raw DEVS Baseline
-    raw_time, raw_mem = benchmark_raw_devs(num_events)
+    raw_time, raw_mem = min((benchmark_raw_devs(num_events) for _ in range(repeats)), key=lambda r: r[0])
     raw_eps = num_events / raw_time
     print(f"1. Raw DEVS Baseline:       {raw_time:.4f}s ({raw_eps:,.0f} events/sec), Peak Mem: {raw_mem / 1024:.2f} KB")
 
     # 2. Lowered Meta-Ontology
-    lowered_time, lowered_mem = benchmark_lowered_meta_ontology(num_events)
+    lowered_time, lowered_mem = min(
+        (benchmark_lowered_meta_ontology(num_events) for _ in range(repeats)), key=lambda r: r[0]
+    )
     lowered_eps = num_events / lowered_time
     print(f"2. Lowered Meta-Ontology:  {lowered_time:.4f}s ({lowered_eps:,.0f} events/sec), Peak Mem: {lowered_mem / 1024:.2f} KB")
 
