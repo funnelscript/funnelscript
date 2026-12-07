@@ -2,7 +2,7 @@
 
 **Governing Constitution:** [`AGENTS.md`](../AGENTS.md) (Hypothesis-First & Research-Gated Engineering)
 **Methodology:** Core-Outwards & Discrete-Event Systems Engineering  
-**Status:** Historical phased design blueprint, **not** a released version or a statement that every pictured subsystem exists. The verified public source preview is `v0.2.0a1`; see [Public Preview Readiness](PUBLIC_PREVIEW_READINESS.md).
+**Status:** Historical phased design blueprint, **not** a released version or a statement that every pictured subsystem exists. The current published release is `1.0.0` on PyPI; `v0.2.0a1` was the earlier verified source preview, see [Public Preview Readiness](PUBLIC_PREVIEW_READINESS.md).
 
 ---
 
