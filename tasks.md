@@ -1,8 +1,8 @@
 # FunnelScript Meta-Ontology & Core Traits: Master Execution Tracker (`tasks.md`)
 
 **System:** FunnelScript 3-Tier Meta-Ontology & Core Traits Subsystem  
-**Source Specifications:** [01_VISION_AND_ARCHITECTURE.md](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/docs/meta-ontology/01_VISION_AND_ARCHITECTURE.md) | [02_IMPLEMENTATION_ROADMAP.md](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/docs/meta-ontology/02_IMPLEMENTATION_ROADMAP.md) | [03_ANTI_PATTERNS_AND_GUARDRAILS.md](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/docs/meta-ontology/03_ANTI_PATTERNS_AND_GUARDRAILS.md) | [04_TESTING_AND_VERIFICATION.md](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/docs/meta-ontology/04_TESTING_AND_VERIFICATION.md)  
-**State Ledger:** [META_ONTOLOGY_STATE.json](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/META_ONTOLOGY_STATE.json)  
+**Source Specifications:** [01_VISION_AND_ARCHITECTURE.md](docs/meta-ontology/01_VISION_AND_ARCHITECTURE.md) | [02_IMPLEMENTATION_ROADMAP.md](docs/meta-ontology/02_IMPLEMENTATION_ROADMAP.md) | [03_ANTI_PATTERNS_AND_GUARDRAILS.md](docs/meta-ontology/03_ANTI_PATTERNS_AND_GUARDRAILS.md) | [04_TESTING_AND_VERIFICATION.md](docs/meta-ontology/04_TESTING_AND_VERIFICATION.md)  
+**State Ledger:** [META_ONTOLOGY_STATE.json](META_ONTOLOGY_STATE.json)  
 **Research References:** Palantir Foundry (`operational-ontology`) & ObjectStack (`objectstack`) in `research/funnelscript-palantier/`  
 **Execution Environment:** Python 3.12, `pytest-xdist` (10 workers), `ruff`
 
@@ -88,47 +88,47 @@ From our reverse-engineering analysis of `gura105/operational-ontology` (57.5 MB
 
 ### Phase 0: Grammar & Contract Specification Freeze
 - [x] **Task 0.1:** Read and internalize `docs/meta-ontology/01..04`, `AGENTS.md`, and `EXECUTION_RULES.md`.
-- [x] **Task 0.2:** Author formal specification [spec/meta-ontology-traits-v1.md](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/spec/meta-ontology-traits-v1.md).
-- [x] **Task 0.3:** Extend [spec/grammar.ebnf](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/spec/grammar.ebnf) with `WorldTraitDeclaration`, `WorldEntityDeclaration`, `ImplementsClause`, `PrimitiveField`, `LifecycleHandler`, `PostStatement`, `DelayBranchStatement`.
+- [x] **Task 0.2:** Author formal specification [spec/meta-ontology-traits-v1.md](spec/meta-ontology-traits-v1.md).
+- [x] **Task 0.3:** Extend [spec/grammar.ebnf](spec/grammar.ebnf) with `WorldTraitDeclaration`, `WorldEntityDeclaration`, `ImplementsClause`, `PrimitiveField`, `LifecycleHandler`, `PostStatement`, `DelayBranchStatement`.
 - [x] **Task 0.4:** Verify zero grammar ambiguities or regressions on existing parser tests (800/800 tests passing).
-- [x] **Task 0.5:** Initialize [META_ONTOLOGY_STATE.json](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/META_ONTOLOGY_STATE.json) with Phase 0 `VERIFIED`.
+- [x] **Task 0.5:** Initialize [META_ONTOLOGY_STATE.json](META_ONTOLOGY_STATE.json) with Phase 0 `VERIFIED`.
 
 ---
 
 ### Phase 1: Kernel Primitives & Lowering Pass (`Compiler -> Runtime`)
-- [x] **Task 1.1:** Token extensions in [tokens.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/tokens.py):
+- [x] **Task 1.1:** Token extensions in [tokens.py](src/funnelscript/tokens.py):
   - Added `TokenType.ARROW` (`->`) and `TokenType.FAT_ARROW` (`=>`).
   - Added lexical recognition with exact `SourceSpan` boundaries.
-- [x] **Task 1.2:** AST extensions in [world_ast.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/compiler/world_ast.py):
+- [x] **Task 1.2:** AST extensions in [world_ast.py](src/funnelscript/compiler/world_ast.py):
   - Added `TraitDefinition`, `TraitMemberDefinition`, `TraitParameter`.
   - Added `PrimitiveFieldDefinition` (`Pool`, `Flow`, `LedgerAccount`, `CapacityGuard`, `Metric`, `Attribute`).
   - Added `LedgerPostingDefinition`, `PostStatementDefinition`, `DelayBranchDefinition`, `BranchArmDefinition`, `LifecycleHandlerDefinition`.
   - Extended `EntityDefinition` with `implements: list[str]`, `primitives`, and `handlers`.
   - Updated `WorldTypeChecker` for declaration uniqueness and primitive checks.
-- [x] **Task 1.3:** Parser extensions in [parser.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/parser.py):
+- [x] **Task 1.3:** Parser extensions in [parser.py](src/funnelscript/parser.py):
   - Added `_parse_trait_members` and `_parse_type_expression` (supporting compound/generic types).
   - Added `_parse_world_declaration` support for `trait` and `entity ... implements ...`.
   - Enforced static prohibition of class inheritance: `extends` rejected with `FNL-O305`.
   - Added parsing for 5 Kernel Primitives, attributes, and lifecycle handlers (`on_<event> -> { post ...; delay ...; }`).
-- [x] **Task 1.4:** Double-entry ledger kernel in [ledger.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/ledger.py):
+- [x] **Task 1.4:** Double-entry ledger kernel in [ledger.py](src/funnelscript/ledger.py):
   - Implemented `FinancialLedger`, `LedgerAccount`, `Posting`, `Transaction`.
   - Backed by integer minor units (`Decimal`) with zero float drift.
   - Conservation check: $\sum \text{Debits} - \sum \text{Credits} = 0$.
   - State snapshot, restore, and SHA-256 state hashing.
-- [x] **Task 1.5:** Lowering pass in [lowering.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/compiler/lowering.py):
+- [x] **Task 1.5:** Lowering pass in [lowering.py](src/funnelscript/compiler/lowering.py):
   - Implemented `LoweringPass` and `LoweredWorld`.
   - Erases all `TraitDefinition` wrappers before simulation tick 0.
   - Lowers primitives and lifecycle handlers to flat `StateDefinition`, `EventRuleDefinition`, and ledger postings.
   - Zero runtime dynamic reflection (`getattr`) in execution loops.
-- [x] **Task 1.6:** Formatter & CLI in [formatter.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/formatter.py) & [cli.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/src/funnelscript/cli.py):
+- [x] **Task 1.6:** Formatter & CLI in [formatter.py](src/funnelscript/formatter.py) & [cli.py](src/funnelscript/cli.py):
   - Implemented idempotent formatter `format_funnelscript` (`fmt(fmt(s)) == fmt(s)`).
   - Added `funnelscript fmt <file> [--check]` CLI subcommand.
-- [x] **Task 1.7:** Verification Suite 2 in [test_lowering_equivalence.py](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/funnelscript/tests/verification/test_lowering_equivalence.py):
+- [x] **Task 1.7:** Verification Suite 2 in [test_lowering_equivalence.py](tests/verification/test_lowering_equivalence.py):
   - Verified bit-exact equivalence vs hand-written DEVS world.
   - Verified 100% ledger hash match across 5 `PYTHONHASHSEED` runs (`0`, `123`, `999`, `4242`, `1337`).
   - Verified `snapshot()` and `restore()` bit-exact match against uninterrupted simulation.
   - Verified zero runtime reflection and formatter idempotency.
-- [x] **Task 1.8:** Checkpoint [META_ONTOLOGY_STATE.json](file:///Users/mamdouhaboammar/Documents/M-Research/Funnel-Script-ProJect/Business-Foundry/META_ONTOLOGY_STATE.json): marked Phase 1 `VERIFIED`, Gate G2 `PASSED` (805 passed tests, zero ruff warnings).
+- [x] **Task 1.8:** Checkpoint [META_ONTOLOGY_STATE.json](META_ONTOLOGY_STATE.json): marked Phase 1 `VERIFIED`, Gate G2 `PASSED` (805 passed tests, zero ruff warnings).
 
 ---
 
