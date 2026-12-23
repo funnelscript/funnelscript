@@ -1,6 +1,6 @@
-# Experimental Developer Preview: v0.2.0a1
+# Experimental Preview Guide: FunnelScript 1.0.0
 
-FunnelScript is an experimental source language and reference interpreter, not a validated market forecasting platform. This preview demonstrates a source-defined, reusable Marketing Standard Library agent and a safe first-run CLI journey.
+FunnelScript is an experimental source language and reference interpreter, not a validated market forecasting platform. This guide walks the same source-defined, reusable Marketing Standard Library agent and safe first-run CLI journey that the first preview introduced.
 
 ## Prerequisites
 
@@ -8,17 +8,17 @@ FunnelScript is an experimental source language and reference interpreter, not a
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git.
 - No credentials, paid advertising accounts, API keys, or marketing datasets are required.
 
-The verified public `v0.2.0a1` Git tag is the release channel for this preview, **not PyPI**. The tagged CI and clean-directory Git-source installation were checked on 2026-10-31; see the [research attestation](https://github.com/funnelscript/funnelscript-research/blob/main/evals/developer-preview-v0.md).
+FunnelScript 1.0.0 is published on PyPI, and PyPI is the release channel for this guide. The original v0.2.0a1 preview was distributed as a Git tag only; its tagged CI and clean-directory Git-source installation were checked on 2026-10-31 and that attestation is still recorded in the [research repository](https://github.com/funnelscript/funnelscript-research/blob/main/evals/developer-preview-v0.md).
 
 ## Start in a new directory
 
 ```bash
 mkdir funnelscript-preview
 cd funnelscript-preview
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript --version
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript init-world first.fnls
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript check first.fnls
-uvx --from "git+https://github.com/funnelscript/funnelscript@v0.2.0a1" funnelscript run-world first.fnls \
+uvx funnelscript --version
+uvx funnelscript init-world first.fnls
+uvx funnelscript check first.fnls
+uvx funnelscript run-world first.fnls \
   --event '{"name":"Prospect.Impression","time":0,"payload":{"cpc":2.0,"conversion_probability":0.7,"order_value":100.0}}' \
   --seed 1
 ```

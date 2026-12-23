@@ -436,7 +436,7 @@ uvx funnelscript run-world first.fnls \
   --seed 1
 ```
 
-> **Note:** the published package is on PyPI. The original preview caveats are kept unchanged pending a maintainer decision: no production guarantees; no causal market validity; no live execution engine.
+> **Note:** the published package is on PyPI. The scope caveats below still hold: no causal market validity and no live ad-account execution are claimed.
 
 ---
 
@@ -479,7 +479,7 @@ The test suite covers:
 
 - FunnelScript executes **in-memory deterministic and seeded stochastic simulations**. It never mutates live ad accounts, payment gateways, or external APIs.
 - Calibration and backtest accuracy depend on the quality and regime coverage of supplied historical telemetry. Uncalibrated World models reflect author-supplied assumptions, not empirical market forecasts.
-- This is an **experimental research preview**. Production and predictive-validity readiness are not implied by the readiness rubric score.
+- Maturity is **Beta** (`Development Status :: 4 - Beta`): the language, CLI and runtime are released and tested, while the scientific caveats above still bound what the output means. Predictive-validity readiness is not implied by the readiness rubric score.
 
 ---
 
