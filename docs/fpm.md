@@ -103,7 +103,7 @@ modules = { index = "index.fnls" }
 
 ### 3.3 `.fpm/resolution-map.json` (Compiler Bridge)
 
-When running `fpm install`, the package manager materializes verified dependencies into `.fpm/packages/` and writes a hermetic mapping:
+When running `fnpm install`, the package manager materializes verified dependencies into `.fpm/packages/` and writes a hermetic mapping:
 
 ```json
 {
@@ -188,7 +188,7 @@ strategy "Q4_Enterprise_Acquisition" {
 
 ### Import Resolution Rules:
 1. **Local Paths:** `import "./channels/email.fnls" as Email;` resolves relative to the current file.
-2. **Registry Packages:** `import "@funnelscript/meta-ads" as Meta;` resolves from the local `.funnelscript_modules/` directory created by `fpm install`.
+2. **Registry Packages:** `import "@funnelscript/meta-ads" as Meta;` resolves through the `.fpm/resolution-map.json` file that `fnpm install` writes: the map records each package's entry file inside `.fpm/packages/`, and the compiler loads that file directly.
 3. **Circular Dependency Detection:** The compiler builds a strict dependency graph across imported modules and rejects circular imports with `CircularDependencyError`.
 
 ---
