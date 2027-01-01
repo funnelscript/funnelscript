@@ -185,6 +185,44 @@ World expressions also support `sqrt(x)`, `abs(x)`, `min(a, b)`, `max(a, b)`, `c
 World expressions support `exp(x)`, `log(x)` ($x > 0$), numerically stable `sigmoid(x)`, `logit(p)` ($p \in (0, 1)$), `blend(a, b, w)` ($w \in [0, 1]$), and `fuse(v1, w1, v2, w2)` ($|w_1| + |w_2| > 0$). `sample bernoulli(...)`, `sample uniform(...)`, and `sample normal(...)` accept any `float`-typed `StateExpression`. See `examples/decision_twin_world.fnls` for a deterministic trust-fusion and discrete-choice agent example.
 
 
+## Operator reference
+
+Every operator below is available in World expressions (transition assignments and emitted-event payloads). The operator set is fixed: any other name fails compilation with `Unknown built-in function`. Arity is checked at compile time; literal arguments are checked for domain at compile time, and dynamic values are checked before the operation runs, raising `WorldExecutionError`.
+
+| Operator | Result | Rejected when |
+| :--- | :--- | :--- |
+| `abs(x)` | the type of `x` | `x` is `bool` or `string` |
+| `adstock(spend, decay)` | the type of `spend` | `decay` is not dimensionless or `Prob`; a literal `decay` outside `[0, 1)` |
+| `blend(prev, obs, w)` | `float` when `prev` and `obs` are `int`/`float`, otherwise the type of `prev` | `prev` and `obs` differ in primitive type; `w` is not dimensionless or `Prob`; a literal `w` outside `[0, 1]` |
+| `clamp(x, lo, hi)` | the type of `x` | the three arguments are `int`/`float` but not all the same primitive; a literal `lo > hi`; at run time `lo > hi` |
+| `ewma(prev, obs, alpha)` | same as `blend` | same as `blend` |
+| `exp(x)` | `float` | `x` is `bool`, `string`, or carries a dimension |
+| `fuse(v1, w1, v2, w2)` | `float` when the values are `int`/`float`, otherwise the type of `v1` | `v1` and `v2` differ in primitive type; a weight is not dimensionless or `Prob`; at run time `|w1| + |w2| = 0` |
+| `fx_convert(amount, rate)` | the dimension of `amount × rate` (for example `Currency<EUR>`) | either argument is `bool` or `string`; the result does not match the target state's dimension |
+| `hill(S, K, alpha[, Vmax])` | `float`, or the dimension of `Vmax` when it is given | `S` and `K` carry different dimensions; `alpha` is not dimensionless; a literal `K` or `alpha` is `<= 0`; the argument count is not 3 or 4 |
+| `log(x)` | `float` | `x <= 0`, or `x` carries a dimension |
+| `logit(p)` | `float` | `p` outside `(0, 1)`, or `p` is not dimensionless or `Prob` |
+| `max(a, b)` | the shared type of `a` and `b` | `a` and `b` differ in type or dimension; either is `bool` or `string` |
+| `min(a, b)` | the shared type of `a` and `b` | `a` and `b` differ in type or dimension; either is `bool` or `string` |
+| `sigmoid(x)` | `float` | `x` is `bool`, `string`, or carries a dimension |
+| `sqrt(x)` | `float` | `x < 0`; `x` is `bool` or `string` |
+
+`blend`, `clamp`, `ewma` and `fuse` compare only the primitive type of their value arguments, so a currency passed where another currency is expected is not rejected by the operator itself; the assignment to the target state is what rejects it with the currency-isolation error. `min` and `max` do compare dimensions.
+
+`hill` defaults its optional fourth argument to `1.0`. `ewma`, `blend` and `fuse` accept a `Prob` weight as well as a dimensionless one, because their weight is a mixing fraction. Transcendental functions (`exp`, `log`, `sigmoid`, `logit`) require a dimensionless argument, so scale the input rather than passing a currency or a rate.
+
+**Known limitation.** `adstock(spend, decay)` currently returns its first argument unchanged: the decay is type-checked but not applied at run time, so it provides no carryover yet. Tracked in issue #59. Do not rely on it for carryover memory until that is fixed; the shipped marketing packages fold adstock explicitly in their own engines.
+
+Sampled transitions use the same compile-time and run-time discipline:
+
+| Operator | Result | Rejected when |
+| :--- | :--- | :--- |
+| `sample bernoulli(p)` | `bool` | `p` outside `[0, 1]`; an argument that is not exactly `float`; a non-finite argument |
+| `sample normal(mean, std)` | `float` | `std < 0`; an argument that is not exactly `float`; a non-finite argument |
+| `sample uniform(low, high)` | `float` | `low > high`; a span that is not finite; an argument that is not exactly `float` |
+
+Each sampled transition consumes exactly one draw from the caller's `random.Random`, in declaration order, so the same world, events and seed replay identically.
+
 ## Reproducible event playbooks (Phase 007G)
 
 The CLI accepts `run-world example.fnls --events-file example.json --seed 42`, with strict UTF-8 JSON `{"schema":"funnelscript-event-playbook-v1","events":[{"name":"Owner.Event","time":0,"payload":{}}]}`. It reuses the existing validated inline-event schema, event priority ordering and exact primitive payload typing. Duplicate JSON keys, unknown fields, negative/non-finite timestamps, wrong priorities, oversized files (over 1 MiB) and more than 10,000 records are rejected. Mixed `--events-file` and `--event` is not supported in this version. The example `examples/phase007g_world.fnls` with `examples/phase007g_events.json` exercises composable numeric expressions, two named imports and two events.

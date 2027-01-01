@@ -258,7 +258,9 @@ RuleDeclaration  ::= "rule" Identifier "on" "event" Identifier GuardClause? "{" 
 GuardClause      ::= "when" "(" Identifier GuardOp StateLiteral ")" ;
 RuleStatement    ::= TransitionStatement | EmitStatement ;
 SampleExpression ::= "sample" ("bernoulli" "(" SampleArgument ")"
-                   | "uniform" "(" SampleArgument "," SampleArgument ")") ;
+                   | "uniform" "(" SampleArgument "," SampleArgument ")"
+                   | "normal" "(" SampleArgument "," SampleArgument ")") ;
+CallExpression   ::= Identifier "(" (StateExpression ("," StateExpression)*)? ")" ;
 ```
 
 ### Language Primitives
@@ -497,7 +499,7 @@ The test suite covers:
 | Guide | Description |
 | :--- | :--- |
 | [Experimental Preview Guide](docs/EXPERIMENTAL_PREVIEW.md) | First World, local modules, failure boundaries |
-| [World Rules Language Reference](docs/LANGUAGE_REFERENCE_WORLD_RULES.md) | EBNF grammar, guards, typed payloads, scheduling |
+| [World Rules Language Reference](docs/LANGUAGE_REFERENCE_WORLD_RULES.md) | EBNF grammar, guards, typed payloads, scheduling, [operator reference](docs/LANGUAGE_REFERENCE_WORLD_RULES.md#operator-reference) |
 | [CLI Reference Manual](docs/CLI_REFERENCE.md) | Full command flags and exit code specification |
 | [Package Manager Spec (`fpm`)](docs/fpm.md) | Manifests, lockfiles, reusable marketing packages |
 | [Marketing Systems Engineering](docs/MARKETING_SYSTEMS_ENGINEERING.md) | Manifesto and core mental models |

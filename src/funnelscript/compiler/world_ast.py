@@ -68,6 +68,21 @@ StateExpression = Annotated[
     Field(discriminator="kind"),
 ]
 
+# The operator surface, kept in one place: the checker rejects any call outside these
+# names, and tests/test_language_reference_operators.py holds the published reference to
+# this list. BUILTIN_ARITY is the (minimum, maximum) argument count per function.
+BUILTIN_FUNCTIONS: tuple[str, ...] = (
+    "abs", "adstock", "blend", "clamp", "ewma", "exp", "fuse", "fx_convert",
+    "hill", "log", "logit", "max", "min", "sigmoid", "sqrt",
+)
+BUILTIN_ARITY: dict[str, tuple[int, int]] = {
+    "abs": (1, 1), "adstock": (2, 2), "blend": (3, 3), "clamp": (3, 3),
+    "ewma": (3, 3), "exp": (1, 1), "fuse": (4, 4), "fx_convert": (2, 2),
+    "hill": (3, 4), "log": (1, 1), "logit": (1, 1), "max": (2, 2), "min": (2, 2),
+    "sigmoid": (1, 1), "sqrt": (1, 1),
+}
+SAMPLE_DISTRIBUTIONS: tuple[str, ...] = ("bernoulli", "normal", "uniform")
+
 
 class StateTransitionDefinition(LocatedNode):
     target: str
@@ -647,6 +662,9 @@ class WorldTypeChecker:
         from funnelscript.compiler.dimensions import DimensionParser
         fn = expr.function
         args = expr.arguments
+
+        if fn not in BUILTIN_FUNCTIONS:
+            raise WorldTypeError(f"Unknown built-in function '{fn}' in expression")
 
         if fn == "hill":
             if len(args) not in (3, 4):
