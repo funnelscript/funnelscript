@@ -58,13 +58,23 @@ def _from_parser_error(error: Exception, file: str) -> list[Diagnostic]:
     token = getattr(error, "token", None)
     message = getattr(error, "message", str(error))
     span = token.span if token is not None else None
-    return [from_span(file, "FNL-E102", message, span, "Check the expected syntax at this location.")]
+    code = getattr(error, "code", "FNL-E102")
+    hint = getattr(error, "hint", "Check the expected syntax at this location.")
+    return [from_span(file, code, message, span, hint)]
+
+
+def _schema_message(item: dict) -> str:
+    """Drop pydantic's 'Value error, ' and the legacy 'CompileError: ' prefixes from a validator message."""
+    message = str(item["msg"])
+    for prefix in ("Value error, ", "CompileError: "):
+        message = message.removeprefix(prefix)
+    return message
 
 
 def _from_validation(error: ValidationError, file: str) -> list[Diagnostic]:
     items = error.errors(include_input=False, include_url=False, include_context=False)
     return [
-        Diagnostic(file, "FNL-T202", f"{_field_path(item['loc'])}: {item['msg']}",
+        Diagnostic(file, "FNL-T202", f"{_field_path(item['loc'])}: {_schema_message(item)}",
                    hint="Correct the field value; schema checks carry no source position.")
         for item in items[:32]
     ]

@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 from funnelscript.parser import Parser, ParserError
 
@@ -25,9 +24,10 @@ def _write(tmp_path: Path, source: str) -> Path:
 
 def test_negative_budget_reaches_range_validation_instead_of_a_parse_error(tmp_path: Path) -> None:
     path = _write(tmp_path, "strategy S { entities { budget b { total = -10; } " + VALID_REST)
-    with pytest.raises(ValidationError) as exc_info:
+    with pytest.raises(ParserError) as exc_info:
         Parser.from_file(path)
-    assert "total_budget" in str(exc_info.value)
+    assert exc_info.value.code == "FNL-S301"
+    assert exc_info.value.message == "'total' must be greater than 0, got -10"
 
 
 def test_signed_values_are_parsed_in_free_form_blocks(tmp_path: Path) -> None:
