@@ -20,6 +20,7 @@ from funnelscript.strategy_schema import (
     StrategyFieldError,
     read_block,
 )
+from funnelscript.strategy_semantics import StrategyNameError, StrategyNames, check_strategy_names
 from funnelscript.tokens import Lexer, SourceSpan, Token, TokenType, diagnostic_excerpt
 
 
@@ -41,19 +42,29 @@ def _source_line(path: Path, line_number: int) -> str | None:
         return None
 
 
+SYNTAX_HINT = "Check the expected syntax at this location."
+_HINTS = {
+    "FNL-S301": "Use a value inside the field's allowed range.",
+    "FNL-S302": "Use the name of a declared entity of the kind this position expects.",
+    "FNL-S303": "Give every audience and touchpoint a unique name.",
+}
+
+
 class ParserError(Exception):
-    def __init__(self, message: str, token: Token | None = None) -> None:
+    def __init__(self, message: str, token: Token | None = None, code: str = "FNL-E102") -> None:
+        self.code = code
+        self.hint = _HINTS.get(code, SYNTAX_HINT)
         if token:
             diagnostic = f"ParserError at line {token.line}, col {token.column}: {message}"
             if token.span is not None and token.span.file != "<memory>":
                 path = Path(token.span.file)
-                header = f"FNL-E102 {path}: line {token.span.start_line}, column {token.span.start_col}"
+                header = f"{code} {path}: line {token.span.start_line}, column {token.span.start_col}"
                 line = _source_line(path, token.span.start_line)
                 if line is not None:
                     width = (token.span.end_col - token.span.start_col
                              if token.span.start_line == token.span.end_line else 1)
                     header = f"{header}\n{diagnostic_excerpt(line, token.span.start_col, width)}"
-                diagnostic = f"{header}\n{diagnostic}\nHint: Check the expected syntax at this location."
+                diagnostic = f"{header}\n{diagnostic}\nHint: {self.hint}"
             super().__init__(diagnostic)
         else:
             super().__init__(f"ParserError: {message}")
@@ -243,6 +254,7 @@ class Parser:
     def __init__(self, tokens: list[Token]) -> None:
         self.tokens = tokens
         self.pos = 0
+        self._names = StrategyNames()
 
     def current(self) -> Token:
         if self.pos < len(self.tokens):
@@ -276,6 +288,7 @@ class Parser:
         self.expect(TokenType.LBRACE, "Expected '{' after strategy name")
         sections: dict[str, Any] = {"metadata": {}, "environment": {}, "logic_flow": [], "simulate": {}}
         entities: dict[str, Any] | None = None
+        self._names = StrategyNames()
         while not self._at_block_end("strategy"):
             keyword = self.current()
             if self.match(TokenType.METADATA):
@@ -296,6 +309,7 @@ class Parser:
         self.expect(TokenType.EOF, "Unexpected content after strategy declaration")
         if entities is None or entities["budgets"] is None:
             raise ParserError("Strategy needs an entities block with a budget", name_tok)
+        self._resolve_names()
         return StrategyAST.model_validate({
             "strategy_name": str(name_tok.value),
             "metadata": sections["metadata"],
@@ -304,6 +318,18 @@ class Parser:
             "logic_flow": sections["logic_flow"],
             "simulation_engine": {"parameters": sections["simulate"]} if sections["simulate"] else {},
         })
+
+    def _resolve_names(self) -> None:
+        try:
+            check_strategy_names(self._names)
+        except StrategyNameError as error:
+            raise ParserError(error.message, error.token, code=error.code) from None
+
+    def _declare(self, kind: str, token: Token) -> None:
+        try:
+            self._names.declare(kind, token)
+        except StrategyNameError as error:
+            raise ParserError(error.message, error.token, code=error.code) from None
 
     def _at_block_end(self, block: str) -> bool:
         """Consume a closing brace; fail on end of file instead of accepting a missing `}`."""
@@ -369,7 +395,7 @@ class Parser:
         try:
             return read_block(block, fields, entries, owner)
         except StrategyFieldError as error:
-            raise ParserError(error.message, error.token) from None
+            raise ParserError(error.message, error.token, code=getattr(error, "code", "FNL-E102")) from None
 
     def _parse_budget(self) -> dict[str, Any]:
         name_tok = self.expect(TokenType.IDENTIFIER, "Expected budget identifier")
@@ -378,6 +404,7 @@ class Parser:
 
     def _parse_audience(self) -> dict[str, Any]:
         name_tok = self.expect(TokenType.IDENTIFIER, "Expected audience identifier")
+        self._declare("audience", name_tok)
         fields = self._read_strategy_block("audience", AUDIENCE_FIELDS, name_tok)
         attribute_names = ("brand_affinity", "price_sensitivity", "fomo_index", "buying_intent_score")
         attributes = {name: fields.pop(name) for name in attribute_names if name in fields}
@@ -385,6 +412,7 @@ class Parser:
 
     def _parse_touchpoint(self) -> dict[str, Any]:
         name_tok = self.expect(TokenType.IDENTIFIER, "Expected touchpoint identifier")
+        self._declare("touchpoint", name_tok)
         fields = self._read_strategy_block("touchpoint", TOUCHPOINT_FIELDS, name_tok)
         return {"id": str(name_tok.value), "ad_creative_score": LEGACY_CREATIVE_SCORE, **fields}
 
@@ -404,13 +432,17 @@ class Parser:
     def _parse_trigger(self, step: int) -> dict[str, Any]:
         self.expect(TokenType.IDENTIFIER, "Expected trigger identifier")
         self.expect(TokenType.FROM)
-        src = self.expect(TokenType.IDENTIFIER).value
+        src = self.expect(TokenType.IDENTIFIER)
         self.expect(TokenType.VIA)
-        via = self.expect(TokenType.IDENTIFIER).value
+        via = self.expect(TokenType.IDENTIFIER)
         self.expect(TokenType.TO)
-        dest = self.expect(TokenType.IDENTIFIER).value
+        dest = self.expect(TokenType.IDENTIFIER)
         self.expect(TokenType.SEMICOLON, "Expected ';' after the trigger")
-        return {"step": step, "action": "TriggerTraffic", "source": str(src), "via": str(via), "destination": str(dest)}
+        self._names.refer("audience", "the trigger source", src)
+        self._names.refer("touchpoint", "the trigger 'via' channel", via)
+        self._names.refer("touchpoint", "the trigger destination", dest)
+        return {"step": step, "action": "TriggerTraffic", "source": str(src.value),
+                "via": str(via.value), "destination": str(dest.value)}
 
     def _parse_when(self, step: int) -> dict[str, Any]:
         self.expect(TokenType.LPAREN, "Expected '(' after 'when'")
@@ -466,6 +498,7 @@ class Parser:
 
     def _parse_retarget(self) -> dict[str, Any]:
         channel = self.expect(TokenType.IDENTIFIER, "Expected the retargeting touchpoint")
+        self._names.refer("touchpoint", "the retargeting channel", channel)
         payload: dict[str, Any] = {}
         impact: dict[str, float] = {}
         for key_tok, value, _ in self._parse_block_entries("retarget"):

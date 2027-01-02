@@ -21,6 +21,9 @@ Every `funnelscript check` failure has one stable code. Text output shows it as 
 | FNL-T213 | Division by a literal zero | Divide by a non-zero value or guard the rule. |
 | FNL-T214 | Value outside its allowed range (non-finite, outside 64-bit `int`, probability outside [0, 1], negative delay) | Use a finite value inside the range. |
 | FNL-T215 | Construct used where the language forbids it (sampling outside transitions, expression too deep) | Move or simplify the expression. |
+| FNL-S301 | Strategy field value outside its range (a score or share outside [0, 1], a negative price, a budget or duration that is not positive, an audience size below 1) | Use a value inside the range the message names. |
+| FNL-S302 | Strategy reference to an undefined entity, or to an entity of the wrong kind (a touchpoint where the trigger source must be an audience) | Use the name of a declared entity of the expected kind. |
+| FNL-S303 | Strategy entity name declared twice (audiences and touchpoints share one namespace) | Give every audience and touchpoint a unique name. |
 | FNL-W301-W304 | Strategy linter findings | See the hint printed with each finding. |
 | FNL-O301-O305 | World composition checks (ownership, collisions between imported declarations) | See the hint printed with each finding. |
 

@@ -133,7 +133,7 @@ class StrategyAST(BaseModel):
                     if dest not in valid_touchpoint_ids:
                         raise ValueError(f"CompileError: Undefined touchpoint destination '{dest}' in logic step")
                 elif step_data.get("type") == "ConditionalBranch":
-                    for branch in step_data.get("true_branch", []):
+                    for branch in [*step_data.get("true_branch", []), *step_data.get("false_branch", [])]:
                         ch = branch.get("channel")
                         if ch and ch not in valid_touchpoint_ids:
                             raise ValueError(f"CompileError: Undefined touchpoint channel '{ch}' in branch action")

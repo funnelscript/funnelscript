@@ -25,6 +25,12 @@ class StrategyFieldError(Exception):
         self.token = token
 
 
+class StrategyRangeError(StrategyFieldError):
+    """A well-typed value outside the range its field allows."""
+
+    code = "FNL-S301"
+
+
 @dataclass(frozen=True)
 class FieldSpec:
     target: str
@@ -32,21 +38,26 @@ class FieldSpec:
     aliases: tuple[str, ...] = ()
     required: bool = False
     choices: tuple[str, ...] = ()
+    low: float | None = None
+    high: float | None = None
+    low_open: bool = False  # True when `low` itself is rejected (strictly greater than)
 
+
+_UNIT: dict[str, Any] = {"low": 0, "high": 1}  # a share or score between 0 and 1
 
 BUDGET_FIELDS = {
-    "total": FieldSpec("total_budget", "number", ("total_budget",), required=True),
-    "max_cpc": FieldSpec("max_cpc_limit", "number", ("max_cpc_limit",)),
-    "initial_cash": FieldSpec("initial_cash", "number"),
-    "settlement_delay": FieldSpec("settlement_delay_days", "days"),
+    "total": FieldSpec("total_budget", "number", ("total_budget",), required=True, low=0, low_open=True),
+    "max_cpc": FieldSpec("max_cpc_limit", "number", ("max_cpc_limit",), low=0),
+    "initial_cash": FieldSpec("initial_cash", "number", low=0),
+    "settlement_delay": FieldSpec("settlement_delay_days", "days", low=0),
 }
 AUDIENCE_FIELDS = {
     "type": FieldSpec("type", "string", choices=("cold", "warm", "retargeting")),
-    "size": FieldSpec("estimated_size", "integer", required=True),
-    "brand_affinity": FieldSpec("brand_affinity", "number", ("affinity",)),
-    "price_sensitivity": FieldSpec("price_sensitivity", "number"),
-    "fomo_index": FieldSpec("fomo_index", "number", ("fomo",)),
-    "buying_intent": FieldSpec("buying_intent_score", "number", ("buying_intent_score",)),
+    "size": FieldSpec("estimated_size", "integer", required=True, low=1),
+    "brand_affinity": FieldSpec("brand_affinity", "number", ("affinity",), **_UNIT),
+    "price_sensitivity": FieldSpec("price_sensitivity", "number", **_UNIT),
+    "fomo_index": FieldSpec("fomo_index", "number", ("fomo",), **_UNIT),
+    "buying_intent": FieldSpec("buying_intent_score", "number", ("buying_intent_score",), **_UNIT),
 }
 TOUCHPOINT_FIELDS = {
     "type": FieldSpec(
@@ -55,17 +66,17 @@ TOUCHPOINT_FIELDS = {
     ),
     "platform": FieldSpec("platform", "string"),
     "medium": FieldSpec("medium", "string"),
-    "base_cpc": FieldSpec("base_cpc", "number"),
-    "creative_score": FieldSpec("ad_creative_score", "number", ("ad_creative_score",)),
-    "base_conversion_rate": FieldSpec("base_conversion_rate", "number", ("conversion_rate",)),
-    "base_open_rate": FieldSpec("base_open_rate", "number", ("open_rate",)),
-    "settlement_delay": FieldSpec("settlement_delay_days", "days"),
+    "base_cpc": FieldSpec("base_cpc", "number", low=0),
+    "creative_score": FieldSpec("ad_creative_score", "number", ("ad_creative_score",), **_UNIT),
+    "base_conversion_rate": FieldSpec("base_conversion_rate", "number", ("conversion_rate",), **_UNIT),
+    "base_open_rate": FieldSpec("base_open_rate", "number", ("open_rate",), **_UNIT),
+    "settlement_delay": FieldSpec("settlement_delay_days", "days", low=0),
 }
 SIMULATE_FIELDS = {
-    "agents": FieldSpec("virtual_agents_count", "integer", ("virtual_agents_count",)),
-    "duration": FieldSpec("timeframe_days", "days", ("timeframe_days",)),
-    "sigma": FieldSpec("randomness_factor_sigma", "number", ("randomness_factor_sigma",)),
-    "trials": FieldSpec("trials", "integer"),
+    "agents": FieldSpec("virtual_agents_count", "integer", ("virtual_agents_count",), low=1),
+    "duration": FieldSpec("timeframe_days", "days", ("timeframe_days",), low=0, low_open=True),
+    "sigma": FieldSpec("randomness_factor_sigma", "number", ("randomness_factor_sigma",), low=0),
+    "trials": FieldSpec("trials", "integer", low=1),
     "tick_size": FieldSpec("tick_size", "duration_text"),
 }
 UNSUPPORTED_SIMULATE_KEYS = frozenset({"engine", "outputs"})
@@ -125,6 +136,26 @@ def _coerce(spec: FieldSpec, key: str, value: Any, token: Token) -> Any:
     return str(value)
 
 
+def _number_text(value: float) -> str:
+    return str(int(value)) if float(value) == int(value) else str(value)
+
+
+def _check_range(spec: FieldSpec, key: str, value: Any, token: Token) -> None:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return
+    too_low = spec.low is not None and (value <= spec.low if spec.low_open else value < spec.low)
+    too_high = spec.high is not None and value > spec.high
+    if not (too_low or too_high):
+        return
+    if spec.low is not None and spec.high is not None:
+        expected = f"between {_number_text(spec.low)} and {_number_text(spec.high)}"
+    elif spec.low_open:
+        expected = f"greater than {_number_text(spec.low)}"
+    else:
+        expected = f"at least {_number_text(spec.low)}"
+    raise StrategyRangeError(f"'{key}' must be {expected}, got {_number_text(value)}", token)
+
+
 def read_block(
     block: str,
     fields: dict[str, FieldSpec],
@@ -149,6 +180,7 @@ def read_block(
         seen[canonical] = key
         spec = fields[canonical]
         result[spec.target] = _coerce(spec, key, value, value_token)
+        _check_range(spec, key, result[spec.target], value_token)
     for name, spec in fields.items():
         if spec.required and name not in seen:
             raise StrategyFieldError(f"{block} '{owner.value}' is missing required key '{name}'", owner)
